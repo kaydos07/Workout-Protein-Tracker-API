@@ -1,6 +1,6 @@
 # Workout & Protein Tracker API 🏋️‍♂️🍳
 
-A robust, RESTful API built with Django and Django REST Framework (DRF) designed to help users track their daily fitness routines and nutritional intake. 
+A RESTful API built with Django and Django REST Framework (DRF) designed to help users track their daily fitness routines and nutritional intake. 
 
 This backend service allows users to log daily workout sessions, track specific exercises and sets, manage their body metrics, and automatically aggregate their daily calorie and protein consumption.
 
@@ -20,24 +20,30 @@ This backend service allows users to log daily workout sessions, track specific 
 
 ## 🗄️ Database Schema (Models)
 * **`Profile`**: Extends the default Django User. Tracks `Weight` and `Heigh` (Height).
-* **`WorkoutSession`**: Tracks `date`, `focus_area`, and `duration`. Linked to the User via ForeignKey.
-* **`ExerciseLog`**: Tracks specific movements (e.g., `excersies_name`, `sets`). Linked to a specific `WorkoutSession` via ForeignKey.
-* **`NutritionDaily`**: Tracks individual food entries (`Calories`, `Proteins`, `Date`).
+* **`WorkoutSession`**: Tracks `date`, `focus_area`, and `duration`. Linked to the User.
+* **`ExerciseLog`**: Tracks specific movements (e.g., `excersies_name`, `sets`). Linked to a specific `WorkoutSession` through date.
+* **`NutritionDaily`**: Tracks individual food entries (`Calories`, `Proteins`, `Date`). Linked to the User.
 
 ## 📡 API Endpoints Overview
 
 ### Authentication & Profile
-* `POST /login/` - Authenticate and receive an access token.
 * `POST /` - Register a new user account.
+* `POST /login/` - Authenticate and receive an access token.
 * `GET /getprofile/` - Retrieve the logged-in user's profile metrics.
-* `PUT /editprofile/` - Update user weight and height.
+* `PUT /editprofile/` - Update user's weight and height.
 
 ### Workouts & Exercises
 * `POST /workout/addworkout/` - Create a new daily workout session.
-* `PUT /workout/editworkout/<str:date>/` - Modify an existing workout's focus area or duration.
+* `GET /workout/getworkout/` - Fetch all user's existing workout session.
+* `PUT /workout/editworkout/` - Modify an existing workout's focus area or duration.
+* `POST /workout/addexerciselog/<str:date>/` - Add a excercise to a specific workout session liked to a given date's workout.
 * `GET /workout/getexerciselog/<str:date>/` - Fetch all specific exercises linked to a given date's workout session.
+* `PUT /editexerciselog/<str:date>/<int:id>/` - Modify a specific excercise through its id linked to a given date's workout session.
 
 ### Nutrition
+* `POST /nutrition/addnutrition/` - Add consumed food linked to a specific date.
+* `GET /nutrition/getnutrition/` - Fetch all user's consumed food.
+* `PUT /nutrition/editnutrition/<str:date>/<int:id>/` - Modify consumed food through a specific date and id.
 * `GET /nutrition/totalnutrition/<str:date>/` - Returns the mathematically aggregated total calories and proteins for a specific date.
 
 ## 🛠️ Local Setup & Installation
@@ -45,7 +51,6 @@ This backend service allows users to log daily workout sessions, track specific 
 **1. Clone the repository**
 ```bash
 git clone <your-repo-url>
-cd Workout_tracker
 ```
 
 **2. Create and activate a virtual environment**
@@ -66,11 +71,11 @@ pip install -r requirements.txt
 Create a `.env` file in the root directory and add your secure database credentials:
 ```env
 SECRETKEY='your-secure-django-secret-key'
-NAME=Workout_tracker
-USER=postgres
+NAME=your_db_name
+USER=your_db_user
 PASSWORD=your_database_password
-HOST=localhost
-PORT=5432
+HOST=your_host
+PORT=your_port
 ```
 
 **5. Apply Database Migrations**
