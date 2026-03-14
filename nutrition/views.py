@@ -19,7 +19,7 @@ def AddNutrition(request):
 def GetNutrition(request):
     try:
         nutrition = NutritionDaily.objects.filter(user = request.user)
-        nutrition = nutrition.order_by('-Calories')
+        nutrition = nutrition.order_by('-Date','-Calories')
     except NutritionDaily.DoesNotExist:
         return Response({'message': 'No found information'}, status=status.HTTP_400_BAD_REQUEST)
     serializer = NutritionSerializer(nutrition, many=True)

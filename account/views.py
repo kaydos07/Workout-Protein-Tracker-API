@@ -6,7 +6,7 @@ from rest_framework import status
 from django.contrib.auth.models import User
 from rest_framework.permissions import AllowAny
 from rest_framework.authtoken.views import ObtainAuthToken
-
+from .models import Profile
 
 class LoginUser(ObtainAuthToken):
      permission_classes = [AllowAny]
@@ -33,5 +33,8 @@ def EditProfile(request):
 
 @api_view(['GET'])
 def GetProfile(request):
-    serializer = ProfileSerializer(request.user.profile)
-    return Response(serializer.data)
+     try:
+         serializer = ProfileSerializer(request.user.profile)
+     except Profile.DoesNotExist:
+          return Response({'message': 'No found information'}, status=status.HTTP_400_BAD_REQUEST)
+     return Response(serializer.data)

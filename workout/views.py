@@ -20,7 +20,7 @@ def AddWorkout(request):
         serializer.save()
         return Response({'message': 'Add workout session successfully'})
     else:
-        if WorkoutSession.objects.filter(date=request.data['date']).exists():
+        if WorkoutSession.objects.filter(date=request.data['date'], user = request.user).exists():
             return Response({'message': 'This day was added!'})
         else:
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -47,8 +47,6 @@ def GetExerciseLog(request, date):
         workout = WorkoutSession.objects.get(user = request.user, date = date)
         excercise = ExerciseLog.objects.filter(session = workout)
     except WorkoutSession.DoesNotExist:
-        return Response({'message': 'No found information'}, status=status.HTTP_400_BAD_REQUEST)
-    except ExerciseLog.DoesNotExist: 
         return Response({'message': 'No found information'}, status=status.HTTP_400_BAD_REQUEST)
     serializer = ExerciseLogSerializer(excercise, many = True)
     return Response(serializer.data)
@@ -82,4 +80,4 @@ def EditExcerciseLog(request,date, id):
         serializer.save()
         return Response({'message':'Edit excercise successfully'})
     else:
-        return Response(serializer.errors, status=status.HTTP_404_NOT_FOUND)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
